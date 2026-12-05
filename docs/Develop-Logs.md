@@ -17,6 +17,24 @@
 
 ---
 
+## 2026-12-05 — 发声侧选 GPT-SoVITS，不用 XTTS v2 / F5-TTS / CosyVoice
+
+- **背景**：Eeecho 需要"软件发音"三件事：示范句朗读、单音／最小对立对示范、正确发音对比；同时用户要求有克隆音色能力，且项目全程开源、不商用。候选是 XTTS v2、GPT-SoVITS、F5-TTS，另外调研了 CosyVoice 3。
+- **选择**：[GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS.git)（MIT，中/英/日/韩/粤）。本机用官方 Windows 整合包 v5 部署，底模随包自带。单音不要求模型直出，改走"整句合成 → 强制对齐 → 切音"（见 [`ARCHITECTURE.md`](ARCHITECTURE.md) 第 5 节）。
+- **放弃了什么**：XTTS v2（CPML 非商用，虽语言覆盖 17 种但无音素级控制，且 Coqui 已停运、无商业授权可买）；F5-TTS（代码 MIT 但**权重 CC-BY-NC**，基础模型只有中英，日语缺失）；CosyVoice 3（Apache-2.0、9 语言、150 ms 流式、支持英文 CMU 音素修补，技术更先进，但 0.5B 在 8 GB 显存上微调紧张、安装需 conda 与编译依赖——留作将来做实时对话时的备选）。
+- **代价**：GPT-SoVITS 不含法语（当前不需要，但将来加法语要另想办法）；参考音频受 3–10 秒硬校验；8 GB 显存只能走零样本或小 batch 微调，DPO 训练无法开启。
+- **验证**：查证三者许可证原文（XTTS 的 CPML、F5 权重 CC-BY-NC、GPT-SoVITS LICENSE=MIT）；本机解压 v5 整合包（18 GB）后确认底模齐全、端口 9874/9872 可起。
+- **状态**：生效中。
+
+## 2026-12-05 — 三段分工"想 / 说 / 听"与 Eeecho 的编排层定位
+
+- **背景**：早期 [`ARCHITECTURE.md`](ARCHITECTURE.md) 第 1 节把发音评估、ASR、LLM、TTS 画成四条平行线，像一条单向流水线。用户提出更准确的模型：GPT-SoVITS 负责"说"、OpenPronounce/Pronunciada 负责"听"、LLM（接 RAG）负责"想"。核对后确认用户表述更准，且原图缺少闭环。
+- **选择**：按"想 → 说 → 听"的闭环重画数据流，并明确第四层——**Eeecho 本体是编排层**，本身不说、不听、不想，只负责录音采集、长句拆成 2–12 词、合并三方结果、`reliable=false` 时降级提示。同时新增两条约束：RAG 分"题库"与"纠音知识"两个库；"说"与"听"两侧的文字→音素必须经过同一张映射表。
+- **放弃了什么**：把 TTS 当成流水线末端一个可选附件；把 RAG 当成一个混装的知识库。
+- **代价**：多了一层必须自研的编排逻辑（也是 Eeecho 真正的主体工作量）；音素集映射表要先建，否则示范音与评分基准会对不上。
+- **验证**：用户确认三段分工的表述；OpenPronounce 用 CMUdict、GPT-SoVITS 用 `g2p_en`/`pyopenjtalk`、Pronunciada 用 ZIPA 的 IPA，三套符号确实不同，映射层有必要。
+- **状态**：生效中，写入 [`ARCHITECTURE.md`](ARCHITECTURE.md) 第 1 节。
+
 ## 2026-12-05 — 发音评判按语言分轨：日语系统与英/法不同构
 
 - **背景**：调研日语发音评估方案（克隆并试跑 Pronunciada）后，一度表述为"Pronunciada 优先于 OpenPronounce"。用户纠正：这不是工具之间的优先级问题，而是**日语的发音评判系统与英语、法语的不是同一套，架构也不一样**。

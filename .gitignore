@@ -5,6 +5,9 @@ support/
 # WorkBuddy 项目数据（非代码资产）
 .workbuddy/
 
+# 临时文件：脚本、一次性笔记、待读材料，阅后即弃，不进仓库
+temp/
+
 # Python 缓存与构建产物
 __pycache__/
 *.py[cod]

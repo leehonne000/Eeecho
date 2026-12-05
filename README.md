@@ -9,7 +9,7 @@
 
 1. 选语言和练习内容（跟读示范句，或就一个话题自由说）
 2. 录一段音
-3. 拿到一份反馈报告：四项评分 + **具体到某个音的纠错建议** + 标准示范朗读
+3. 拿到一份反馈报告：四项评分 + **具体到某个音的纠错建议** + 标准示范朗读（可选用克隆音色）
 
 四项标准参考雅思口语评分框架：
 
@@ -66,6 +66,13 @@ Eeecho's development has drawn on the following open-source projects. We are gra
 - **用途 / Purpose**：文字转音素（G2P）与语音合成工具，在发音评估实验中用于生成读音参考与测试音频。
   A text-to-phoneme (G2P) and speech synthesis tool, used in pronunciation-assessment experiments to generate phonetic readings and test audio.
 - **许可证 / License**：GPL-3.0（以仓库内 LICENSE 文件为准 / see the repository's LICENSE file）
+
+### GPT-SoVITS
+
+- **仓库 / Repository**：<https://github.com/RVC-Boss/GPT-SoVITS.git>
+- **用途 / Purpose**：语音合成与音色克隆的参考蓝本，"说"这一侧的方案来源（示范朗读、正确发音对比、反馈播报）。
+  A reference blueprint for text-to-speech and voice cloning; the basis of the "speaking" side (model reading, reference audio for comparison, spoken feedback).
+- **许可证 / License**：MIT（以仓库内 LICENSE 文件为准 / see the repository's LICENSE file）
 
 ### OpenPronounce
 
