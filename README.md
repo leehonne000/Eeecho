@@ -1,122 +1,94 @@
 # Eeecho
 
-> AI 口语陪练平台。给一段录音，按雅思口语四项框架给反馈。
->
-> 当前阶段（2026-12-05）：发音评估引擎 **OpenPronounce** 已完成本地迁移并通过验收，作为一个 support 模块存在；**Eeecho 主体尚未开始搭建**。
+> **AI 口语陪练平台** — 给一段录音，按四项标准给你能用的反馈。
+> **AI spoken-language coaching** — record yourself speaking, get actionable feedback on four dimensions.
 
-## 1. 设计哲学（Design Philosophy）
+## 1. Eeecho 是什么 / What is Eeecho
 
-Eeecho 的目标：做一个 AI 口语陪练平台，结合 TTS（文字转语音）与 AI，按口语的四项标准给反馈。四项标准是：
+练口语最难的不是"说得少"，而是**不知道错在哪**。Eeecho 的做法很简单：
 
-- **Fluency and Coherence**（流利度与连贯性）
+1. 选语言和练习内容（跟读示范句，或就一个话题自由说）
+2. 录一段音
+3. 拿到一份反馈报告：四项评分 + **具体到某个音的纠错建议** + 标准示范朗读
+
+四项标准参考雅思口语评分框架：
+
+- **Pronunciation**（发音）
+- **Fluency and Coherence**（流利与连贯）
 - **Lexical Resource**（词汇资源）
 - **Grammatical Range and Accuracy**（语法多样性与准确性）
-- **Pronunciation**（发音）
 
-### 四项框架对所有语言一律适用（2026-12-05 确定）
+Eeecho 不只给分数。发音会精确到"哪个音、听起来像发成了什么、怎么改"；词汇、语法、连贯性由大模型结合你的转写文本给出点评和提升建议。
 
-这四项来自雅思口语评分标准，但已经确认：**框架对所有语言通用，标准按语言重写，刻度不可直接搬**。
+## 2. 怎么用 / How to use
 
-1. **维度名通用**：发音、流利连贯、词汇、语法是人类口语能力的四个切面，英语要考，法语、德语、日语也要考。Eeecho 的顶层框架固定为这四项，不随语言改变。
-2. **维度内涵按语言重写**：每个维度里的具体标准必须换成目标语言的东西。比如发音——英语有 `/θ/`，法语有鼻化元音 `/ɑ̃/` 和小舌音 `/ʁ/`；词汇——英语的 `exorbitant` 对应法语的 `onéreux`；语法——英语靠时态和语序，法语靠性数配合与动词变位；衔接词——英语 `well / actually`，法语 `d'abord / ensuite`。
-3. **分数刻度不可跨语言搬**：雅思 0–9 band 是在英语学习者常模上标定的，不能说法语 6.5 等于雅思 6.5。内部统一用 CEFR（A1–C2）做锚点；报告措辞用"基于雅思四维框架 + 对标 CEFR"，不直接宣称"雅思分数"。
-4. **评分 prompt 参考目标语言的官方量表**：法语就参考 DELF/DALF 的 grille（词汇 lexique、形态句法 morphosyntaxe、音系 maîtrise du système phonologique、任务完成、社会语言得体），不要翻译雅思标准。
-5. **发音分的可信度按语言标注**：英语的 OpenPronounce 分数在人工评分数据上训练验证过（皮尔逊相关 0.79）；法语用的是通用模型 + 母语偏移校准，源码注释明确说没有法语学习者被评分过。法语发音分在报告里要标注"仅供参考"。
-6. **Coherence 靠 LLM 读转写文本**：OpenPronounce 的语速、停顿只覆盖 Fluency 的物理层，逻辑连贯、观点展开必须靠 LLM 评分。
+**当前状态（2026-12）**：设计与文档阶段，主体尚未发布，暂无可安装的版本。开发规划见 [`docs/TASKS.md`](docs/TASKS.md)。
 
-### OpenPronounce 与 Eeecho 的关系
+产品完成后的用法：
 
-**OpenPronounce 不是 Eeecho 的主体，也不是运行时依赖**。它只是借鉴来的开源发音评估引擎，放在 `support/` 下供学习参考；整个 `support/` 目录已被 `.gitignore` 排除，**不会进入 Eeecho 仓库**。发音评估功能由 Eeecho 独立开发，不直接调用它。
+1. **选练习** — 选语言（英语、法语先行；日语按独立架构设计中），选跟读材料或话题
+2. **录音** — 跟读示范句，或自由表达
+3. **看报告** —
+   - 四项维度得分（内部对标 CEFR A1–C2，不宣称"雅思分数"）
+   - 发音纠错：错在哪个音/哪个词、听起来像什么、怎么改
+   - 流利度的物理指标：语速、停顿、节奏
+   - 词汇、语法、连贯性的点评与练习建议
 
-它的价值在于**验证了技术路线可行**：音素级评估能覆盖 Pronunciation 全项和 Fluency 的物理层（语速、停顿、节奏）；其余三项需要后续用 ASR + 大模型补。这套原理和它的架构设计是 Eeecho 独立开发时的参考蓝本。
+## 3. 设计原则 / Design principles
 
-## 2. 目录地图
+- **四项框架对所有语言通用**，每个维度的具体标准按目标语言重写；分数对标 CEFR。
+- **发音评判按语言分两轨**：英/法是"音素对齐式"，日语是"拍与证据式"——语言结构不同，架构不同，不硬套同一套流水线。
+- **反馈必须可执行**：评分只是摘要，落到"哪个音、怎么改"才有用。
+- **自然语流不惩罚**：弱读、连读等母语者的自然变化不算错。
 
-```
-D:\Eeecho\
-├─ README.md                      ← 本文件：项目地图、设计哲学、验收命令
-├─ docs\                          ← 项目文档
-│  ├─ ARCHITECTURE.md             ← 架构与数据流
-│  ├─ Develop-Logs.md             ← 开发日志：决策与取舍
-│  ├─ CONVENTIONS.md              ← 红线、约定、验收动作
-│  └─ TASKS.md                    ← 待办与当前状态
-├─ .gitignore                     ← 排除 support/ 与 WorkBuddy 数据
-└─ support\                       ← 借鉴的开源项目，仅本地保留，不进仓库
-   └─ OpenPronounce\
-      ├─ OpenPronounce-main\      ← 源码（不要直接改）
-      ├─ models\                  ← 三个模型共 3.6 GB
-      ├─ audio\                   ← 测试音频与文本
-      └─ scripts\                 ← 环境与下载脚本
-```
+设计细节、算法与出处见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
-以后其他借鉴的开源项目（如 TTS）也放 `support/` 下，同样不进仓库。这个目录相当于本地的"参考资料库"，不是产品代码。
+## 4. 文档索引 / Documentation
 
-## 3. 环境与启动
-
-**环境**：Windows CMD；Python 3.11（`py -3.11`）；ffmpeg 已安装；espeak-ng 已安装（`C:\Program Files\eSpeak NG\espeak-ng.exe`）。
-
-**新开 CMD 第一步**，先加载环境变量：
-
-```bat
-call D:\Eeecho\support\OpenPronounce\scripts\op-env.cmd
-```
-
-> 为什么要用 `call`：直接双击 `.cmd` 会开一个新窗口，变量只活在那个窗口里；用 `call` 才会把设置留在你当前这个窗口。这是 Windows 命令行的一个规矩，不是这个项目的特殊要求。
-
-这个命令会：切到源码目录，设置 `OPENPRONOUNCE_PHONEME_MODEL`（音素模型位置）、`OPENPRONOUNCE_ESPEAK`（espeak-ng 位置）、`HF_ENDPOINT`（镜像站）。
-
-**可编辑安装**（迁移后必须重装一次，否则 Python 仍指向旧路径）：
-
-```bat
-py -3.11 -m pip install -e "D:\Eeecho\support\OpenPronounce\OpenPronounce-main[app,dev]"
-```
-
-**确认安装指向新目录**：
-
-```bat
-py -3.11 -c "import openpronounce; print(openpronounce.__file__)"
-```
-
-期望输出指向 `D:\Eeecho\support\OpenPronounce\OpenPronounce-main\openpronounce\__init__.py`。
-
-## 4. 验收命令
-
-**英语**（已通过，2026-12-05 结果：score `68.7`，reliable `True`）：
-
-```bat
-py -3.11 -c "from openpronounce import load_audio, assess; r=assess(load_audio(r'D:/Eeecho/support/OpenPronounce/audio/Shakespeare.mp3'), 'To be or not to be, that is the question.', acoustic=False); print(r['score'], r['transcribe'])"
-```
-
-**法语**（已通过，2026-12-05 结果：score `66.8`，reliable `True`）：
-
-```bat
-espeak-ng -v fr -w D:\Eeecho\support\OpenPronounce\audio\fr_test.wav "Bonjour le monde"
-py -3.11 -c "from openpronounce import load_audio, assess; r=assess(load_audio(r'D:/Eeecho/support/OpenPronounce/audio/fr_test.wav'), 'Bonjour le monde', lang='fr', acoustic=False); print(r['score'], r['transcribe'])"
-```
-
-> 迁移验收当天实际是把法语测试音频生成到系统临时目录，以免改动项目里的 `audio` 素材。上面这条是交接文档里的原始写法，会在 `audio\` 下新增一个 `fr_test.wav`，属于无害的测试产物。
-
-**网页版**：
-
-```bat
-py -3.11 -m uvicorn server:app --host 127.0.0.1 --port 8000
-```
-
-浏览器打开 `http://127.0.0.1:8000`，语言只用 `en` / `fr`。接口文档在 `http://127.0.0.1:8000/docs`。
-
-> 2026-12-05 17:19 已按用户要求关闭后台服务，端口 8000 当前无监听。需要时重新执行上面的启动命令即可。
-
-## 5. 文档索引
-
-| 文件 | 回答什么问题 |
+| 文件 | 写什么 |
 |---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 系统怎么运作：录音怎么变成分数 |
-| [`docs/Develop-Logs.md`](docs/Develop-Logs.md) | 开发日志：当初为什么这么定 |
-| [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) | 干活要守什么规矩 |
-| [`docs/TASKS.md`](docs/TASKS.md) | 接下来做什么、做到哪了 |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 设计细节：数据怎么流、算法是什么、参考了哪些项目 |
+| [`docs/Develop-Logs.md`](docs/Develop-Logs.md) | 开发日志：重要决定及其取舍 |
+| [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) | 开发习惯与红线 |
+| [`docs/TASKS.md`](docs/TASKS.md) | 规划：当前状态与路线图 |
 
-## 6. 已知小出入
+## 5. 鸣谢 / Acknowledgements
 
-- 交接文档列出 `scripts\patch_paths.py`，实际目录中不存在；当前只有 `download_models.py` 和 `op-env.cmd`。不影响运行。
-- `audio\fr_test.wav` 未预置，法语验收时需按上面的命令临时生成。
-- 源码 `languages.py` 里还列着 es/de/it/pt/nl，但对应 ASR 模型没下载。**不要选择这些语言**，否则会尝试联网拉取。
+Eeecho 在研发过程中借鉴了以下开源项目，谨此致谢。
+
+Eeecho's development has drawn on the following open-source projects. We are grateful to their authors and communities.
+
+（按项目名排序 / in alphabetical order）
+
+### espeak-ng
+
+- **仓库 / Repository**：<https://github.com/espeak-ng/espeak-ng.git>
+- **用途 / Purpose**：文字转音素（G2P）与语音合成工具，在发音评估实验中用于生成读音参考与测试音频。
+  A text-to-phoneme (G2P) and speech synthesis tool, used in pronunciation-assessment experiments to generate phonetic readings and test audio.
+- **许可证 / License**：GPL-3.0（以仓库内 LICENSE 文件为准 / see the repository's LICENSE file）
+
+### OpenPronounce
+
+- **仓库 / Repository**：<https://github.com/OpenPronounce/OpenPronounce.git>
+- **用途 / Purpose**：发音评估的参考蓝本，验证了"音素对齐"技术路线（英/法轨）的可行性。
+  A reference blueprint for pronunciation assessment; validated the feasibility of the phoneme-alignment approach (English/French track).
+- **许可证 / License**：AGPL-3.0（以仓库内 LICENSE 文件为准 / see the repository's LICENSE file）
+
+### Pronunciada
+
+- **仓库 / Repository**：<https://github.com/moglearn/pronunciada.git>
+- **用途 / Purpose**：日语发音评判与"证据式"评估思路的参考蓝本（日语轨），包括长短音、促音等日语特有判据。
+  A reference blueprint for Japanese pronunciation evaluation and the evidence-based assessment approach (Japanese track), including Japanese-specific criteria such as long-vowel and sokuon timing.
+- **许可证 / License**：Apache-2.0（以仓库内 LICENSE 文件为准 / see the repository's LICENSE file）
+
+> 以上均为独立的第三方开源项目，不随本仓库分发。Eeecho 的发音评估功能为独立开发，未直接复用其代码。
+>
+> These are independent third-party projects and are not distributed with this repository. Eeecho's pronunciation evaluation is developed independently and does not reuse their code directly.
+>
+> 各项目许可证要求不同（尤其 AGPL / GPL），若有商用分发计划，请自行评估合规。
+>
+> License terms differ across these projects (notably AGPL / GPL). If you plan commercial distribution, please assess compliance on your own.
+
+## 6. 许可证 / License
+
+本项目自身许可证待定。/ To be determined.
