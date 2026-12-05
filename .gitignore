@@ -1,0 +1,12 @@
+# 借鉴的开源项目与本地模型，仅作学习参考，不进 Eeecho 主仓库
+# 发音评估部分由 Eeecho 独立开发，OpenPronounce 不作为运行时依赖
+support/
+
+# WorkBuddy 项目数据（非代码资产）
+.workbuddy/
+
+# Python 缓存与构建产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
