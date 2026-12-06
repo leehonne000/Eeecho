@@ -11,7 +11,7 @@
 | # | 红线 | 为什么 | 验收动作 |
 |---|---|---|---|
 | R1 | 不把 `support/` 里任何内容提交进仓库 | 那是借鉴的开源项目，不是 Eeecho 代码；模型 3.6 GB | `git status` 中不应出现 `support/` 路径 |
-| R1b | 不直接改 `support/` 里任何项目的源码（当前含 OpenPronounce、Pronunciada） | 仅作学习参考，改动无版本价值 | 改动前先确认是否已写决策；改完对比源码目录 |
+| R1b | 不直接改 `support/` 里任何项目的源码（当前含 OpenPronounce、Pronunciada、GPT-SoVITS、IndexTTS） | 仅作学习参考，改动无版本价值 | 改动前先确认是否已写决策；改完对比源码目录 |
 | R2 | 不删除 `D:\temp\.workbuddy` | 这是项目数据，不是缓存 | 清理 `D:\temp` 前确认该目录仍在 |
 | R3 | `reliable=false` 时不把分数直接展示给学员 | 模型认为这次录音不值得评，分数会误导 | 展示前检查 `reliable` 和 `reasons` |
 | R4 | 长文本必须拆成 2–12 词短句再评 | 模型训练素材是短句，长句子不可信 | 检查每段评估结果的 `reliable` 是否为 true |

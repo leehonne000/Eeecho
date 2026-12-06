@@ -70,9 +70,16 @@ Eeecho's development has drawn on the following open-source projects. We are gra
 ### GPT-SoVITS
 
 - **仓库 / Repository**：<https://github.com/RVC-Boss/GPT-SoVITS.git>
-- **用途 / Purpose**：语音合成与音色克隆的参考蓝本，"说"这一侧的方案来源（示范朗读、正确发音对比、反馈播报）。
-  A reference blueprint for text-to-speech and voice cloning; the basis of the "speaking" side (model reading, reference audio for comparison, spoken feedback).
+- **用途 / Purpose**：语音合成与音色克隆的参考蓝本，"说"这一侧的方案来源之一（示范朗读、正确发音对比、反馈播报）。
+  A reference blueprint for text-to-speech and voice cloning; one of the sources for the "speaking" side (model reading, reference audio for comparison, spoken feedback).
 - **许可证 / License**：MIT（以仓库内 LICENSE 文件为准 / see the repository's LICENSE file）
+
+### IndexTTS
+
+- **仓库 / Repository**：<https://github.com/index-tts/index-tts.git>
+- **用途 / Purpose**：语音合成与发音控制的第二个参考蓝本，"说"这一侧的可控性来源（音素级指定读音、语速控制、对照样本合成）。
+  A second reference blueprint for text-to-speech and pronunciation control; the source of controllability on the "speaking" side (phoneme-level pronunciation, speaking-rate control, contrast-sample synthesis).
+- **许可证 / License**：bilibili 模型使用许可协议（非标准开源许可，含规模门槛；以仓库内 LICENSE 文件为准 / see the repository's LICENSE file）
 
 ### OpenPronounce
 

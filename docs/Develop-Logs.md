@@ -17,6 +17,24 @@
 
 ---
 
+## 2026-12-06 — "说"这一侧增加 B 线 IndexTTS 2.5，与 GPT-SoVITS 并行
+
+- **背景**：用户明确"法语不是硬要求"，并想体验其他 TTS 产品。实测 IndexTTS 2.5 后认为其完整性优于 GPT-SoVITS 当前状态。但 Eeecho 需要 MIT 那种"未来随便选许可证、训练音色可随项目分发"的自由，不能一刀切换掉 A 线。
+- **选择**：**两条路线并行，不做二选一**。A 线 [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS.git)（MIT），B 线 [IndexTTS](https://github.com/index-tts/index-tts.git) 2.5（音素级发音控制、`duration_factor` 潜空间调速）。取舍等实测数据，不预设结论。B 线源码部署在 `support/index-tts/`，不进仓库。
+- **放弃了什么**：把 IndexTTS 直接定为唯一方案——它的许可是 bilibili 自拟协议（月活 >1 亿或年收 >1 亿需另申请商业许可），且微调能力完全未验证；也放弃只停在 GPT-SoVITS——那就拿不到音素级控制，5.7 的对照反馈失去前提。
+- **代价**：两套环境都要养（18 GB + 8 GB 级）；音素集映射表要同时覆盖 IndexTTS 的 CMU 与 GPT-SoVITS 的 `g2p_en`/`pyopenjtalk`，工作量增加；许可证变成两种性质，将来分发要分别说明。
+- **验证**：本机跑通 IndexTTS WebUI（权重 5.2 GiB + 辅助模型约 2.8 GiB，8 GB 显存自动半精度、跳过 QwenEmotion）；读源码 `infer_v2_5.py` 确认三条标注通道；核对 LICENSE 原文确认是 bilibili 协议而非 OSI 许可。
+- **状态**：生效中，写入 [`ARCHITECTURE.md`](ARCHITECTURE.md) 5.2 / 5.4 / 第 9 节。
+
+## 2026-12-06 — 纠正反馈从"单边示范"改为四段 ABAB 对照
+
+- **背景**：推演 "I sink we should protecto our homelando" 这个句子时，我最初主张"示范音只给正确答案，学员的错误用他自己的录音"。用户纠正：作为矫正软件，必须明确告诉学员"你这里发错了，应该是这样"。
+- **选择**：纠正交出的是一**组**对照，不是一段示范。四段 ABAB：你的 → 正确 → 你的 → 正确，中间**不加任何旁白**。错误素材分两种且不可互换：学员原音切片（"这是我说的"）与合成模拟错误版（"这错的本质是什么"）。片段限 0.5–1.5 秒。用音素标注故意造错：`<think|S IH1 NG K>`、`<protect|P R AH0 T EH1 K T OW0>`、`<homeland|HH OW1 M L AE2 N D OW0>`。
+- **放弃了什么**：只播正确音的单边示范（学员听不出差别就没法改）；拿合成错误版冒充"学员原音"（学员不认账，且掩盖真实错误形态）。
+- **代价**：切片依赖强制对齐，"听"层必须交出音素时间戳——"听"与"说"从此在数据上强耦合，不再是两条独立管线。
+- **验证**：**待做**。三组对照（TH→S、/kt/+OW0、/nd/+OW0）需盲听一遍即分辨；分不出说明合成质量不够，整条路不成立（已列为 TASKS 生死线）。
+- **状态**：设计生效中，写入 [`ARCHITECTURE.md`](ARCHITECTURE.md) 5.7；可辨性尚未验证。
+
 ## 2026-12-05 — 发声侧选 GPT-SoVITS，不用 XTTS v2 / F5-TTS / CosyVoice
 
 - **背景**：Eeecho 需要"软件发音"三件事：示范句朗读、单音／最小对立对示范、正确发音对比；同时用户要求有克隆音色能力，且项目全程开源、不商用。候选是 XTTS v2、GPT-SoVITS、F5-TTS，另外调研了 CosyVoice 3。
